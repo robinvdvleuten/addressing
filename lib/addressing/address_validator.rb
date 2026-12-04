@@ -33,19 +33,19 @@ module Addressing
       # @param verify_postal_code [Boolean] Whether to check the postal code against its pattern
       # @return [Array<FieldViolation>] The field violations, empty when the address is valid
       def validate(address, field_overrides: FieldOverrides.new({}), verify_postal_code: true)
-        return [violation(:country_code, :blank)] if blank?(address.country_code)
+        return [violation(:country_code, :blank)] if Blank.blank?(address.country_code)
 
         address_format = AddressFormat.get(address.country_code)
         violations = []
 
         required_fields(address_format, field_overrides).each do |field|
-          violations << violation(field, :blank) if blank?(address.send(field))
+          violations << violation(field, :blank) if Blank.blank?(address.send(field))
         end
 
         used_fields = address_format.used_fields - field_overrides.hidden_fields
 
         (AddressField.all.values - used_fields).each do |field|
-          violations << violation(field, :present) unless blank?(address.send(field))
+          violations << violation(field, :present) unless Blank.blank?(address.send(field))
         end
 
         subdivision_fields = address_format.subdivision_fields
@@ -72,10 +72,10 @@ module Addressing
       # the chain that has one, or else the pattern of the address format.
       def valid_postal_code?(postal_code, subdivisions, address_format)
         # Nothing to validate.
-        return true if blank?(postal_code)
+        return true if Blank.blank?(postal_code)
 
         pattern = subdivisions.inject(address_format.postal_code_pattern) do |pattern, subdivision|
-          blank?(subdivision.postal_code_pattern) ? pattern : subdivision.postal_code_pattern
+          Blank.blank?(subdivision.postal_code_pattern) ? pattern : subdivision.postal_code_pattern
         end
         return true unless pattern
 
@@ -88,10 +88,6 @@ module Addressing
       def required_fields(address_format, field_overrides)
         required_fields = address_format.required_fields - field_overrides.optional_fields - field_overrides.hidden_fields
         (required_fields + field_overrides.required_fields).uniq
-      end
-
-      def blank?(value)
-        Blank.blank?(value)
       end
     end
   end

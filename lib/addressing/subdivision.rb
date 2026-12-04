@@ -42,7 +42,7 @@ module Addressing
       #   chain.subdivisions.map(&:code) # => ["CE", "Fortaleza"]
       #   chain.unmatched_level          # => nil
       def chain(country_code, values)
-        parents = [country_code.upcase]
+        parents = [country_code]
         subdivisions = []
 
         # Nothing to match against.
@@ -105,7 +105,7 @@ module Addressing
         definitions = load_definitions(parents)
         return {} if definitions.empty?
 
-        use_local_name = Locale.match_candidates(locale, definitions["locale"] || "")
+        use_local_name = Locale.match_candidates(locale, definitions["locale"])
 
         definitions["subdivisions"].transform_values { |definition| use_local_name ? definition["local_name"] : definition["name"] }
       end
