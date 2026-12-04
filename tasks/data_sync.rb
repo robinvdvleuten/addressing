@@ -16,7 +16,6 @@ module Addressing
     # The tag that the shipped data comes from, a sync of another tag moves it.
     UPSTREAM_VERSION = File.read(File.join(DataSource::DEFAULT_DIR, "UPSTREAM_VERSION")).strip
 
-    DEFAULT_DATA_DIR = DataSource::DEFAULT_DIR
     DEFAULT_UPSTREAM_DIR = File.expand_path("../tmp/addressing", __dir__)
 
     # Runs a PHP script and decodes the JSON it prints.
@@ -33,7 +32,7 @@ module Addressing
     # @param data_dir [String] Directory that receives the data files
     # @param version [String, nil] Upstream tag that the checkout holds, nil for UPSTREAM_VERSION
     # @param php [#call] Runs a PHP script and returns its decoded JSON output
-    def initialize(upstream_dir: DEFAULT_UPSTREAM_DIR, data_dir: DEFAULT_DATA_DIR, version: nil, php: PHP)
+    def initialize(upstream_dir: DEFAULT_UPSTREAM_DIR, data_dir: DataSource::DEFAULT_DIR, version: nil, php: PHP)
       @upstream_dir = upstream_dir
       @data_dir = data_dir
       @version = version || UPSTREAM_VERSION
@@ -55,14 +54,6 @@ module Addressing
       write_address_formats
 
       File.write(File.join(@data_dir, "UPSTREAM_VERSION"), "#{@version}\n")
-    end
-
-    # Converts an upstream field name to the name used here.
-    #
-    # @example
-    #   underscore("addressLine1") # => "address_line1"
-    def self.underscore(name)
-      name.gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
     end
 
     private
@@ -153,18 +144,26 @@ module Addressing
       definition = definition.dup
 
       ["format", "local_format"].each do |key|
-        definition[key] = definition[key].gsub(/%[[:alnum:]]+/) { |placeholder| self.class.underscore(placeholder) } if definition.key?(key)
+        definition[key] = definition[key].gsub(/%[[:alnum:]]+/) { |placeholder| underscore(placeholder) } if definition.key?(key)
       end
 
       ["required_fields", "uppercase_fields"].each do |key|
-        definition[key] = definition[key].map { |field| self.class.underscore(field) } if definition.key?(key)
+        definition[key] = definition[key].map { |field| underscore(field) } if definition.key?(key)
       end
 
       if definition.key?("subdivision_data_fields")
-        definition["subdivision_fields"] = definition.delete("subdivision_data_fields").map { |field| self.class.underscore(field) }
+        definition["subdivision_fields"] = definition.delete("subdivision_data_fields").map { |field| underscore(field) }
       end
 
       definition
+    end
+
+    # Converts an upstream field name to the name used here.
+    #
+    # @example
+    #   underscore("addressLine1") # => "address_line1"
+    def underscore(name)
+      name.gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
     end
 
     # Runs the PHP script and checks that it found something.

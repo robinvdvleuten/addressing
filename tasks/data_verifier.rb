@@ -25,7 +25,6 @@ module Addressing
       end
     end
 
-    DEFAULT_DATA_DIR = DataSource::DEFAULT_DIR
     KNOWN_DISCREPANCIES = File.expand_path("known_discrepancies.yml", __dir__)
 
     # Reads the discrepancies that are reported upstream and wait for a fix.
@@ -36,7 +35,7 @@ module Addressing
     end
 
     # @param data_dir [String] Directory that holds the data files
-    def initialize(data_dir: DEFAULT_DATA_DIR)
+    def initialize(data_dir: DataSource::DEFAULT_DIR)
       @data_dir = data_dir
     end
 

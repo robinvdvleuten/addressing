@@ -129,13 +129,6 @@ class DataSyncTest < Minitest::Test
     assert_raises(RuntimeError) { sync }
   end
 
-  def test_underscore
-    assert_equal "address_line1", Addressing::DataSync.underscore("addressLine1")
-    assert_equal "administrative_area", Addressing::DataSync.underscore("administrativeArea")
-    assert_equal "%given_name", Addressing::DataSync.underscore("%givenName")
-    assert_equal "organization", Addressing::DataSync.underscore("organization")
-  end
-
   private
 
   def sync(version: nil)
