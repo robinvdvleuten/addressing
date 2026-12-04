@@ -3,7 +3,6 @@
 require "addressing/enum"
 
 module Addressing
-  # Enumerates available dependent locality types.
   class DependentLocalityType < Enum
     DISTRICT = "district"
     NEIGHBORHOOD = "neighborhood"
@@ -11,7 +10,6 @@ module Addressing
     SUBURB = "suburb"
     TOWNLAND = "townland"
 
-    # Gets the default value.
     def self.default
       SUBURB
     end

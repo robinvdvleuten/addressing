@@ -183,7 +183,6 @@ class DefaultFormatterTest < Minitest::Test
     text_address = @formatter.format(address, html: false)
     assert_formatted_address expected_text_lines, text_address
 
-    # Now add the locality, but remove the administrative area.
     address = address.with_locality("Mountain View").with_administrative_area("")
 
     expected_html_lines = [

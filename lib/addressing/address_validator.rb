@@ -68,10 +68,7 @@ module Addressing
         FieldViolation.new(field: field.to_sym, kind: kind)
       end
 
-      # Whether the postal code matches the pattern of the last subdivision in
-      # the chain that has one, or else the pattern of the address format.
       def valid_postal_code?(postal_code, subdivisions, address_format)
-        # Nothing to validate.
         return true if Blank.blank?(postal_code)
 
         pattern = subdivisions.inject(address_format.postal_code_pattern) do |pattern, subdivision|
@@ -79,12 +76,10 @@ module Addressing
         end
         return true unless pattern
 
-        # The pattern must match the provided value completely.
         match = postal_code.match(Regexp.new(pattern, "i"))
         !match.nil? && match[0] == postal_code
       end
 
-      # Applies the field overrides to the required fields of the address format.
       def required_fields(address_format, field_overrides)
         required_fields = address_format.required_fields - field_overrides.optional_fields - field_overrides.hidden_fields
         (required_fields + field_overrides.required_fields).uniq

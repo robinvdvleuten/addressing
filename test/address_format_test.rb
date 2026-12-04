@@ -8,8 +8,6 @@ class AddressFormatTest < Minitest::Test
   def test_get
     address_format = Addressing::AddressFormat.get("ES")
 
-    # Confirm that the right class has been returned, the values have
-    # been populated, and defaults have been merged.
     assert_instance_of Addressing::AddressFormat, address_format
     assert_equal "ES", address_format.country_code
     assert_equal Addressing::AdministrativeAreaType::ISLAND, address_format.administrative_area_type
@@ -19,7 +17,6 @@ class AddressFormatTest < Minitest::Test
     assert_equal ["locality"], address_format.uppercase_fields
     assert_equal({administrative_area: "Fixture Island"}, address_format.default_values)
 
-    # Confirm that passing a lowercase country code works.
     another_address_format = Addressing::AddressFormat.get("es")
     assert_same another_address_format, address_format
   end

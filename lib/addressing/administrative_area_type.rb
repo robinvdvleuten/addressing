@@ -3,7 +3,6 @@
 require "addressing/enum"
 
 module Addressing
-  # Enumerates available administrative area types.
   class AdministrativeAreaType < Enum
     AREA = "area"
     CANTON = "canton"
@@ -19,7 +18,6 @@ module Addressing
     REGION = "region"
     STATE = "state"
 
-    # Gets the default value.
     def self.default
       PROVINCE
     end

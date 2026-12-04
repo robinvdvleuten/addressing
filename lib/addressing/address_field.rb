@@ -3,7 +3,6 @@
 require "addressing/enum"
 
 module Addressing
-  # Enumerates available address fields.
   class AddressField < Enum
     # The values match the address property names.
     ADMINISTRATIVE_AREA = "administrative_area"

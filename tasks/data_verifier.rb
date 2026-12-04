@@ -18,7 +18,6 @@ module Addressing
       end
     end
 
-    # The outcome of a verification against the known discrepancies.
     Result = Struct.new(:unexpected, :known, :resolved) do
       def ok?
         unexpected.empty? && resolved.empty?

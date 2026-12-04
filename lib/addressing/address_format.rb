@@ -60,8 +60,6 @@ module Addressing
 
       private
 
-      # Gets the address formats by country code.
-      #
       # All are built when the data is loaded, so that every call returns
       # the same instance for a country.
       def address_formats
@@ -76,10 +74,8 @@ module Addressing
       end
 
       def process_definition(definition)
-        # Merge-in defaults.
         definition = GENERIC_DEFINITION.merge(definition)
 
-        # Always require the given name and family name.
         definition[:required_fields] = definition[:required_fields] | [AddressField::GIVEN_NAME, AddressField::FAMILY_NAME]
 
         # The address formats are shared, so callers must not be able to
@@ -111,14 +107,12 @@ module Addressing
     end
 
     def initialize(definition = {})
-      # Validate the presence of required properties.
       [:country_code, :format].each do |required_property|
         if definition[required_property].nil?
           raise ArgumentError, "Missing required property #{required_property}."
         end
       end
 
-      # Add defaults for properties that are allowed to be empty.
       definition = {
         locale: nil,
         local_format: nil,
@@ -146,7 +140,6 @@ module Addressing
       @default_values = definition[:default_values]
       @subdivision_fields = definition[:subdivision_fields]
 
-      # A type is only set when the format uses its field.
       {
         administrative_area_type: [AddressField::ADMINISTRATIVE_AREA, AdministrativeAreaType],
         locality_type: [AddressField::LOCALITY, LocalityType],
@@ -165,14 +158,11 @@ module Addressing
       end
     end
 
-    # Gets the list of used fields.
     def used_fields
       @used_fields ||= AddressField.all.values.select { |field| @format.include?("%#{field}") }
     end
 
-    # Gets the list of used subdivision fields.
-    #
-    # Note that a country might use a subdivision field without having
+    # A country might use a subdivision field without having
     # predefined subdivisions for it, see #subdivision_fields.
     def used_subdivision_fields
       SUBDIVISION_FIELDS & used_fields

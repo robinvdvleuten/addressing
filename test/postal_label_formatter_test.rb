@@ -24,7 +24,6 @@ class PostalLabelFormatterTest < Minitest::Test
       .with_postal_code("94043")
       .with_address_line1("1098 Alta Ave")
 
-    # Test a US address formatted for sending from the US.
     expected_lines = [
       "1098 Alta Ave",
       "MT VIEW, CA 94043"
@@ -33,7 +32,6 @@ class PostalLabelFormatterTest < Minitest::Test
     formatted_address = @formatter.format(address, origin_country: "US")
     assert_formatted_address expected_lines, formatted_address
 
-    # Test a US address formatted for sending from France.
     expected_lines = [
       "1098 Alta Ave",
       "MT VIEW, CA 94043",
@@ -55,7 +53,6 @@ class PostalLabelFormatterTest < Minitest::Test
       .with_postal_code("04")
       .with_locale("ja")
 
-    # Test a JP address formatted for sending from France.
     expected_lines = [
       "JAPON - JAPAN",
       "〒04",

@@ -22,13 +22,10 @@ module Addressing
     def build_view(address, address_format, options)
       view = super
       view.each do |key, element|
-        # Uppercase fields where required by the format.
         element[:value] = element[:value].upcase if address_format.uppercase_fields.include?(key)
       end
 
-      # Handle international mailing.
       if address.country_code != options[:origin_country].upcase
-        # Prefix the postal code.
         field = AddressField::POSTAL_CODE
 
         if view.key?(field)

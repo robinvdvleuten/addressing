@@ -2,7 +2,6 @@
 
 module Addressing
   class Locale
-    # Checks whether two locales match.
     def self.match(first_locale, second_locale)
       return false if first_locale.to_s.empty? || second_locale.to_s.empty?
 
@@ -12,47 +11,39 @@ module Addressing
     # Checks whether two locales have at least one common candidate.
     #
     # For example, "de" and "de-AT" will match because they both have
-    # "de" in common. This is useful for partial locale matching.
+    # "de" in common.
     def self.match_candidates(first_locale, second_locale)
       return false if first_locale.to_s.empty? || second_locale.to_s.empty?
 
       (candidates(canonicalize(first_locale)) & candidates(canonicalize(second_locale))).any?
     end
 
-    # Resolves the locale from the available locales.
+    # Gets the first candidate of the locale, then of the fallback locale,
+    # that is available.
     #
-    # Takes all locale candidates for the requested locale
-    # and fallback locale, searches for them in the available
-    # locale list. The first found locale is returned.
-    # If no candidate is found in the list, an error is raised.
+    # @raise [UnknownLocaleError] if none is available
     def self.resolve(available_locales, locale, fallback_locale = nil)
       locale = canonicalize(locale)
       resolved_locale = candidates(locale, fallback_locale).find { |candidate| available_locales.include?(candidate) }
 
-      # No locale could be resolved, stop here.
       raise UnknownLocaleError.new(locale) if resolved_locale.nil?
 
       resolved_locale
     end
 
-    # Canonicalizes the given locale.
-    #
     # Standardizes separators and capitalization, turning
     # a locale such as "sr_rs_latn" into "sr-RS-Latn".
     def self.canonicalize(locale)
       return locale if locale.to_s.empty?
 
-      # Lowercase the locale and replace all dashes with underscores.
       locale_parts = locale.downcase.tr("_", "-").split("-")
 
       locale_parts.map.with_index do |part, index|
         # The language code should stay lowercase.
         next part if index == 0
 
-        if part.length == 4
-          # Script code.
-          next part.capitalize
-        end
+        # A script code.
+        next part.capitalize if part.length == 4
 
         # Country or variant code.
         part.upcase
@@ -66,9 +57,8 @@ module Addressing
     # 2) bs-Cyrl
     # 3) bs
     #
-    # The locale is de-aliased, e.g. the candidates for "sh" are:
-    # 1) sr-Latn
-    # 2) sr
+    # The locale is de-aliased first: the candidates for "sh" start with
+    # "sr-Latn".
     def self.candidates(locale, fallback_locale = nil)
       candidates = lineage(replace_alias(locale))
       candidates += lineage(fallback_locale) if fallback_locale
@@ -83,7 +73,6 @@ module Addressing
     end
     private_class_method :lineage
 
-    # Gets the parent for the given locale.
     def self.parent(locale)
       parent = definitions["parents"].fetch(locale) { locale.include?("-") ? locale.rpartition("-").first : nil }
 
@@ -99,7 +88,6 @@ module Addressing
       definitions["aliases"].fetch(locale, locale)
     end
 
-    # Gets the locale aliases and parents.
     def self.definitions
       Addressing.data_source.fetch("locale")
     end

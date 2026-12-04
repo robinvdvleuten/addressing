@@ -13,7 +13,6 @@ require_relative "support/data_source"
 ActiveRecord::Base.logger = ActiveSupport::Logger.new(ENV["VERBOSE"] ? $stdout : nil)
 ActiveRecord::Migration.verbose = ENV["VERBOSE"]
 
-# Migrations
 ActiveRecord::Base.establish_connection adapter: "sqlite3", database: ":memory:"
 
 ActiveRecord::Migration.create_table :addresses do |t|

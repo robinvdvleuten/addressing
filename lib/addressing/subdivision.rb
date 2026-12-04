@@ -34,7 +34,7 @@ module Addressing
       # subdivision without children.
       #
       # @param country_code [String] Country code
-      # @param values [Array<String, nil>] Values in level order (administrative area, locality, dependent locality)
+      # @param values [Array<String, nil>] Values of the subdivision fields of the address format, in order
       # @return [Chain]
       #
       # @example
@@ -45,7 +45,6 @@ module Addressing
         parents = [country_code]
         subdivisions = []
 
-        # Nothing to match against.
         return Chain.new(subdivisions: subdivisions, unmatched_level: nil) if load_definitions(parents).empty?
 
         values.each_with_index do |value, level|
@@ -56,7 +55,6 @@ module Addressing
           return Chain.new(subdivisions: subdivisions, unmatched_level: level) if subdivision.nil?
 
           subdivisions << subdivision
-          # No predefined subdivisions below this level, stop here.
           break unless subdivision.children?
 
           parents += [value]
@@ -72,7 +70,6 @@ module Addressing
       # @return [Subdivision, nil] Subdivision instance or nil if not found
       def get(id, parents)
         definitions = load_definitions(parents)
-        # No matching definition found.
         return nil unless definitions.dig("subdivisions", id)
 
         create_subdivision_from_definitions(id, definitions, load_parent(definitions))
@@ -86,7 +83,6 @@ module Addressing
         definitions = load_definitions(parents)
         return {} if definitions.empty?
 
-        # The siblings share one parent, so it is loaded once.
         parent = load_parent(definitions)
         definitions["subdivisions"].keys.to_h { |id| [id, create_subdivision_from_definitions(id, definitions, parent)] }
       end
@@ -147,16 +143,11 @@ module Addressing
 
       protected
 
-      # Loads the subdivision definitions for the provided parents.
-      #
-      # A subdivision group without a data file has no definitions.
       def load_definitions(parents)
         Addressing.data_source.fetch("subdivision/#{group_key(parents)}") { |definitions| process_definitions(definitions) } || {}
       end
 
-      # Processes the loaded definitions.
-      #
-      # Adds keys and values that were removed from the JSON files for brevity.
+      # Adds the keys and values that the JSON files leave out for brevity.
       def process_definitions(definitions)
         # Definitions of the wrong shape are treated as if they didn't exist.
         # The data verifier reports them, malformed JSON raises in the data source.
@@ -166,7 +157,6 @@ module Addressing
           # Upstream writes a definition without keys as an empty JSON array.
           definition = definitions["subdivisions"][id] = {} unless definition.is_a?(Hash)
 
-          # Add common keys from the root level.
           definition["country_code"] = definitions["country_code"]
           definition["id"] = id
 
@@ -198,18 +188,15 @@ module Addressing
         definitions
       end
 
-      # Loads the parent of a subdivision group, if known.
       def load_parent(definitions)
         parents = parents_of(definitions)
         get(parents[-1], parents[0...-1]) if parents.size > 1
       end
 
-      # Creates a subdivision object from the provided definitions.
       def create_subdivision_from_definitions(id, definitions, parent)
         definition = definitions["subdivisions"][id]
         parents = parents_of(definitions)
 
-        # Prepare children.
         children = definition["has_children"] ? LazySubdivisions.new(parents + [id]) : {}
 
         new(
@@ -230,14 +217,12 @@ module Addressing
     attr_reader :id, :parent, :country_code, :locale, :code, :local_code, :name, :local_name, :postal_code_pattern, :children
 
     def initialize(definition = {})
-      # Validate the presence of required properties.
       [:country_code, :id, :code, :name].each do |required_property|
         if definition[required_property].nil?
           raise ArgumentError, "Missing required property #{required_property}."
         end
       end
 
-      # Add defaults for properties that are allowed to be empty.
       definition = {
         parent: nil,
         locale: nil,

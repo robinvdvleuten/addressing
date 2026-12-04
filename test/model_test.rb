@@ -201,7 +201,6 @@ class ModelTest < Minitest::Test
     )
     assert address.valid?
 
-    # Testing with a empty city should fail.
     address.locality = nil
     assert !address.valid?
     assert address.errors.key?(:locality)
@@ -218,8 +217,6 @@ class ModelTest < Minitest::Test
     )
     assert address.valid?
 
-    # Test the same address but leave the county empty.
-    # This address should be valid since county is not required.
     address.administrative_area = nil
     assert address.valid?
   end

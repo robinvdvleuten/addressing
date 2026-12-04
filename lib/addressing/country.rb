@@ -3,7 +3,7 @@
 module Addressing
   # Provides country information including names, codes, currency, and timezones.
   #
-  # Country names are available in over 250 locales powered by CLDR data.
+  # Country names come from CLDR, in many locales.
   #
   # @example Get a country by code
   #   brazil = Addressing::Country.get('BR')
@@ -73,12 +73,10 @@ module Addressing
         )
       end
 
-      # Loads the country definitions for the provided locale.
       def load_definitions(locale)
         Addressing.data_source.fetch("country/#{locale}")
       end
 
-      # Gets the locales that have country names, one data file each.
       def available_locales
         Addressing.data_source.names("country")
       end
@@ -94,7 +92,6 @@ module Addressing
     attr_reader :country_code, :name, :three_letter_code, :numeric_code, :currency_code, :locale
 
     def initialize(definition = {})
-      # Validate the presence of required properties.
       [:country_code, :name, :locale].each do |required_property|
         if definition[required_property].nil?
           raise ArgumentError, "Missing required property #{required_property}."
@@ -109,9 +106,7 @@ module Addressing
       @locale = definition[:locale]
     end
 
-    # Gets the timezones.
-    #
-    # Note that a country can span more than one timezone.
+    # A country can span more than one timezone.
     # For example, Germany has ["Europe/Berlin", "Europe/Busingen"].
     #
     # Needs the tzinfo gem, which is not a dependency of this gem.
@@ -121,7 +116,6 @@ module Addressing
       @timezones ||= TZInfo::Country.get(@country_code).zone_identifiers
     end
 
-    # Gets the string representation of the Country.
     def to_s
       @country_code
     end

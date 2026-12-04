@@ -1,14 +1,11 @@
 # frozen_string_literal: true
 
 module Addressing
-  # Decides whether a value is blank.
   module Blank
-    # Matches a value that holds nothing but whitespace, Unicode included.
     PATTERN = /\A[[:space:]]*\z/
     private_constant :PATTERN
 
-    # Whether the value is blank. Follows ActiveSupport's blank?, and uses it
-    # when it is loaded.
+    # Follows ActiveSupport's blank?.
     def self.blank?(value)
       return value.blank? if value.respond_to?(:blank?)
 

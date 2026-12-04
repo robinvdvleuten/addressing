@@ -59,7 +59,6 @@ module Addressing
       @locale = locale
     end
 
-    # Define with_* methods for all fields
     FIELDS.each do |field|
       define_method(:"with_#{field}") do |value|
         address = clone

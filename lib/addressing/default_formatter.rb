@@ -47,7 +47,6 @@ module Addressing
 
       if options[:html]
         output = output.gsub("\n", "<br>\n")
-        # Add the HTML wrapper element.
         output = render_html_element(value: "\n#{output}\n", html_tag: options[:html_tag], html_attributes: options[:html_attributes])
       end
 
@@ -56,7 +55,6 @@ module Addressing
 
     protected
 
-    # Builds the view for the given address.
     def build_view(address, address_format, options)
       values = values(address, address_format).merge("country" => country_name(address.country_code, options[:locale]))
       used_fields = address_format.used_fields + ["country"]
@@ -66,7 +64,6 @@ module Addressing
       end
     end
 
-    # Gets the country list for a locale, with caching.
     def country_list(locale)
       @country_list_cache[locale] ||= Country.list(locale)
     end
@@ -76,7 +73,6 @@ module Addressing
       country_list(locale).fetch(country_code, country_code)
     end
 
-    # Renders the given view.
     def render_view(view)
       view.transform_values do |element|
         next "" if element[:value].empty?
@@ -139,19 +135,16 @@ module Addressing
       end.join("\n")
     end
 
-    # Removes empty lines, leading punctuation, excess whitespace.
     def clean_output(output)
       output.split("\n").map { |line| line.gsub(LEADING_TRAILING_PUNCTUATION_PATTERN, "").strip.gsub(MULTIPLE_SPACES_PATTERN, " ") }.reject(&:empty?).join("\n")
     end
 
-    # Gets the address values used to build the view.
     def values(address, address_format)
       values = extract_address_values(address)
       resolve_subdivision_values(values, address, address_format)
       values
     end
 
-    # Extracts all address field values.
     def extract_address_values(address)
       AddressField.all.values.to_h { |field| [field, address.send(field)] }
     end
@@ -164,16 +157,13 @@ module Addressing
       fields.zip(chain.subdivisions) do |field, subdivision|
         break if subdivision.nil?
 
-        # Replace the value with the expected code.
         use_local_name = Locale.match_candidates(address.locale, subdivision.locale)
         values[field] = use_local_name ? subdivision.local_code : subdivision.code
       end
     end
 
-    # Validates the provided options.
-    #
-    # Ensures the absence of unknown keys, correct data types and values.
-    # A subclass with more options extends this and calls super.
+    # A subclass with more options adds them to DEFAULT_OPTIONS, extends this
+    # and calls super.
     def assert_options(options)
       options.each do |option, value|
         unless self.class::DEFAULT_OPTIONS.key?(option)

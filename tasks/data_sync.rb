@@ -18,7 +18,6 @@ module Addressing
 
     DEFAULT_UPSTREAM_DIR = File.expand_path("../tmp/addressing", __dir__)
 
-    # Runs a PHP script and decodes the JSON it prints.
     PHP = lambda do |script|
       stdout, stderr, status = Open3.capture3("php", "-r", script)
       raise "Unable to run PHP: #{stderr.strip}" unless status.success?
@@ -39,13 +38,11 @@ module Addressing
       @php = php
     end
 
-    # Replaces the upstream checkout with a fresh clone of the version.
     def download
       FileUtils.rm_rf(@upstream_dir)
       system("git", "clone", "--depth", "1", "--branch", @version, UPSTREAM_REPOSITORY, @upstream_dir, exception: true)
     end
 
-    # Replaces the data files with the data of the upstream checkout.
     def sync
       copy_countries
       copy_subdivisions
@@ -158,15 +155,10 @@ module Addressing
       definition
     end
 
-    # Converts an upstream field name to the name used here.
-    #
-    # @example
-    #   underscore("addressLine1") # => "address_line1"
     def underscore(name)
       name.gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
     end
 
-    # Runs the PHP script and checks that it found something.
     def extract(description, script)
       result = @php.call("error_reporting(E_ALL & ~E_DEPRECATED);\n#{script}")
       raise "Unable to extract #{description}" unless result.is_a?(Hash) && result.any?

@@ -2,7 +2,6 @@
 
 module Addressing
   module Model
-    # The error message for each kind of field violation.
     FIELD_VIOLATION_MESSAGES = {
       blank: "should not be blank",
       present: "should be blank",
