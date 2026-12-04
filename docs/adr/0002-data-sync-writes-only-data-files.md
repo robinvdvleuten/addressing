@@ -9,4 +9,4 @@ We chose this because generating Ruby source tied the sync to the indentation of
 - `diff -r` between upstream's `resources/subdivision` and `data/subdivision` shows only renamed files.
 - The subdivision group key is defined once, in `Subdivision`, and the sync calls it.
 - A sync changes only files under `data/`, never under `lib/`.
-- `data/UPSTREAM_VERSION` records which upstream tag the shipped data comes from.
+- `data/UPSTREAM_VERSION` records which upstream tag the shipped data comes from. A sync without a tag syncs that one, so the tag has no second home in `tasks/`.

@@ -102,6 +102,12 @@ class DataSyncTest < Minitest::Test
     assert_equal "v9.9.9\n", data("UPSTREAM_VERSION")
   end
 
+  def test_syncs_the_tag_of_the_shipped_data_by_default
+    sync
+
+    assert_equal File.read(File.join(Addressing::DataSource::DEFAULT_DIR, "UPSTREAM_VERSION")), data("UPSTREAM_VERSION")
+  end
+
   def test_php_scripts_read_the_upstream_checkout
     sync
 
@@ -132,7 +138,7 @@ class DataSyncTest < Minitest::Test
 
   private
 
-  def sync(version: Addressing::DataSync::UPSTREAM_VERSION)
+  def sync(version: nil)
     php = lambda do |script|
       @scripts << script
       EXTRACTED.find { |class_name, _| script.include?("/#{class_name}.php") }&.last

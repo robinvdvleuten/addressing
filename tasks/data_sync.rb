@@ -13,7 +13,8 @@ module Addressing
   # Everything lands under data/, nothing is written into lib/.
   class DataSync
     UPSTREAM_REPOSITORY = "https://github.com/commerceguys/addressing.git"
-    UPSTREAM_VERSION = "v2.3.1"
+    # The tag that the shipped data comes from, a sync of another tag moves it.
+    UPSTREAM_VERSION = File.read(File.join(DataSource::DEFAULT_DIR, "UPSTREAM_VERSION")).strip
 
     DEFAULT_DATA_DIR = DataSource::DEFAULT_DIR
     DEFAULT_UPSTREAM_DIR = File.expand_path("../tmp/addressing", __dir__)
@@ -30,12 +31,12 @@ module Addressing
 
     # @param upstream_dir [String] Checkout of commerceguys/addressing
     # @param data_dir [String] Directory that receives the data files
-    # @param version [String] Upstream tag that the checkout holds
+    # @param version [String, nil] Upstream tag that the checkout holds, nil for UPSTREAM_VERSION
     # @param php [#call] Runs a PHP script and returns its decoded JSON output
-    def initialize(upstream_dir: DEFAULT_UPSTREAM_DIR, data_dir: DEFAULT_DATA_DIR, version: UPSTREAM_VERSION, php: PHP)
+    def initialize(upstream_dir: DEFAULT_UPSTREAM_DIR, data_dir: DEFAULT_DATA_DIR, version: nil, php: PHP)
       @upstream_dir = upstream_dir
       @data_dir = data_dir
-      @version = version
+      @version = version || UPSTREAM_VERSION
       @php = php
     end
 
