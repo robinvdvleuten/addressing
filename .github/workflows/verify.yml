@@ -7,12 +7,12 @@ on:
     paths:
       - data/**
       - tasks/**
-      - .github/workflows/verify-data.yml
+      - .github/workflows/verify.yml
   pull_request:
     paths:
       - data/**
       - tasks/**
-      - .github/workflows/verify-data.yml
+      - .github/workflows/verify.yml
   workflow_dispatch:
 
 permissions:
