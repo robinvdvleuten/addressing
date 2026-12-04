@@ -33,21 +33,11 @@ class DataVerifierTest < Minitest::Test
     FileUtils.remove_entry(@data_dir)
   end
 
-  def test_consistent_data
-    assert_empty discrepancies
-  end
+  def test_shipped_data_has_only_known_discrepancies
+    result = Addressing::DataVerifier.new.verify(known: Addressing::DataVerifier.known_discrepancies)
 
-  def test_real_data_is_readable
-    # The real data can hold discrepancies that are waiting for an upstream
-    # fix, so only confirm that it can be verified.
-    assert_kind_of Array, Addressing::DataVerifier.new.discrepancies
-  end
-
-  def test_real_known_discrepancies_are_readable
-    known = Addressing::DataVerifier.known_discrepancies
-
-    assert_kind_of Array, known
-    assert known.all?(String)
+    assert_empty result.unexpected
+    assert_empty result.resolved
   end
 
   def test_verify_without_discrepancies

@@ -27,6 +27,17 @@ class ShippedDataTest < Minitest::Test
     assert_equal ["Ceará", "Fortaleza"], chain.subdivisions.map(&:name)
   end
 
+  def test_every_subdivision_file_is_read
+    filenames = Dir[File.join(Addressing::DataSource::DEFAULT_DIR, "subdivision/*.json")]
+    refute_empty filenames
+
+    filenames.each do |filename|
+      definitions = JSON.parse(File.read(filename, encoding: "UTF-8"))
+
+      assert_equal definitions["subdivisions"].size, Addressing::Subdivision.all(Addressing::Subdivision.parents_of(definitions)).size, filename
+    end
+  end
+
   def test_locale
     assert_equal ["zh-Hans-CN", "zh-Hans", "zh"], Addressing::Locale.candidates("zh-CN")
   end
