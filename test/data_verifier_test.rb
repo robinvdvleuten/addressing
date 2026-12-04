@@ -110,6 +110,14 @@ class DataVerifierTest < Minitest::Test
     assert_equal ["subdivision/BR-SP.json: holds the children of SP, which has no has_children flag"], discrepancies
   end
 
+  def test_child_file_under_a_definition_without_keys
+    write_address_formats("BR" => ["administrative_area", "locality", "dependent_locality"])
+    name = Addressing::Subdivision.group_key(["BR", "CE", "Fortaleza"])
+    write("subdivision/#{name}.json", {country_code: "BR", parents: ["BR", "CE", "Fortaleza"], subdivisions: {Centro: []}})
+
+    assert_equal ["subdivision/#{name}.json: holds the children of Fortaleza, which has no has_children flag"], discrepancies
+  end
+
   def test_child_file_without_parent
     write("subdivision/BR-RJ.json", {
       country_code: "BR",

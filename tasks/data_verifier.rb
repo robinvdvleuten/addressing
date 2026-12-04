@@ -92,14 +92,15 @@ module Addressing
 
     def verify_subdivisions
       files = read_files("subdivision")
+      subdivisions = files.transform_values { |definitions| subdivisions_of(definitions) }
       # The files are found through the parents they declare and not through
       # their names, so that a wrong name is reported and does not hide them.
-      groups = files.each_value.to_h { |definitions| [Subdivision.parents_of(definitions), definitions] }
+      groups = files.filter_map { |name, definitions| [Subdivision.parents_of(definitions), subdivisions[name]] if subdivisions[name] }.to_h
 
       files.each do |name, definitions|
         source = "subdivision/#{name}.json"
 
-        unless definitions["subdivisions"].is_a?(Hash)
+        unless subdivisions[name]
           report(source, "has no subdivisions")
           next
         end
@@ -110,10 +111,7 @@ module Addressing
         verify_levels(source, parents)
         verify_parent(source, parents, groups)
 
-        definitions["subdivisions"].each do |id, definition|
-          # Upstream writes a definition without keys as an empty JSON array.
-          definition = {} unless definition.is_a?(Hash)
-
+        subdivisions[name].each do |id, definition|
           verify_pattern("#{source} (#{id})", definition["postal_code_pattern"])
 
           if definition["has_children"] && !groups.key?(parents + [id])
@@ -148,7 +146,7 @@ module Addressing
       return if parents.size == 1
 
       parent_id = parents[-1]
-      parent = groups.dig(parents[0...-1], "subdivisions", parent_id)
+      parent = groups.dig(parents[0...-1], parent_id)
 
       if parent.nil?
         report(source, "holds the children of #{parent_id}, which does not exist")
@@ -161,6 +159,14 @@ module Addressing
       Regexp.new(pattern) if pattern
     rescue RegexpError => e
       report(source, "has an invalid postal code pattern (#{e.message})")
+    end
+
+    # The subdivisions of a group by ID, nil when the file holds none.
+    def subdivisions_of(definitions)
+      return unless definitions["subdivisions"].is_a?(Hash)
+
+      # Upstream writes a definition without keys as an empty JSON array.
+      definitions["subdivisions"].transform_values { |definition| definition.is_a?(Hash) ? definition : {} }
     end
 
     def subdivision_fields(country_code)
