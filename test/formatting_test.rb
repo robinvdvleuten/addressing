@@ -142,6 +142,12 @@ class FormattingTest < Minitest::Test
     end
   end
 
+  def test_postal_label_without_postal_code_has_no_prefix
+    with_postal_label_format do
+      assert_equal "1 Main St\nSPRINGFIELD\nFIXTURELAND", @postal_label_formatter.format(postal_label_address.with_postal_code(""), origin_country: "FR")
+    end
+  end
+
   private
 
   def with_postal_label_format(&)

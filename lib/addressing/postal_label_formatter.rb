@@ -26,11 +26,8 @@ module Addressing
       end
 
       if address.country_code != options[:origin_country].upcase
-        field = AddressField::POSTAL_CODE
-
-        if view.key?(field)
-          view[field][:value] = [address_format.postal_code_prefix, view[field][:value]].join
-        end
+        postal_code = view[AddressField::POSTAL_CODE]
+        postal_code[:value] = "#{address_format.postal_code_prefix}#{postal_code[:value]}" if postal_code && !postal_code[:value].empty?
 
         # Universal Postal Union says: "The name of the country of
         # destination shall be written preferably in the language of the
