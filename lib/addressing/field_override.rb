@@ -13,6 +13,9 @@ module Addressing
     attr_reader :hidden_fields, :optional_fields, :required_fields
 
     def initialize(definition)
+      # Fields and overrides are compared as strings, like the constants.
+      definition = definition.transform_keys(&:to_s).transform_values(&:to_s)
+
       AddressField.assert_all_exist(definition.keys)
       FieldOverride.assert_all_exist(definition.values)
 

@@ -27,6 +27,12 @@ class AddressValidatorTest < Minitest::Test
     assert_equal [violation(:family_name, :present)], validate(address, field_overrides: field_overrides)
   end
 
+  def test_field_overrides_as_symbols
+    field_overrides = Addressing::FieldOverrides.new(given_name: :optional, family_name: :hidden)
+
+    assert_equal [violation(:family_name, :present)], validate(us_address.with_given_name(""), field_overrides: field_overrides)
+  end
+
   def test_unused_fields
     assert_equal [violation(:sorting_code, :present)], validate(us_address.with_sorting_code("CEDEX 1"))
     assert_equal [violation(:dependent_locality, :present)], validate(us_address.with_dependent_locality("Downtown"))
