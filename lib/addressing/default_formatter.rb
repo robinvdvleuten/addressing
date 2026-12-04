@@ -32,7 +32,7 @@ module Addressing
 
       # Add the country to the bottom or the top of the format string,
       # depending on whether the format is minor-to-major or major-to-minor.
-      format_string = if Locale.match_candidates(address_format.locale, address.locale)
+      format_string = if address_format.local_format && Locale.match_candidates(address_format.locale, address.locale)
         "%country\n" + address_format.local_format
       else
         address_format.format + "\n%country"
