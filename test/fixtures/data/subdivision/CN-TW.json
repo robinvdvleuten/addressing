@@ -1,0 +1,9 @@
+{
+  "country_code": "CN",
+  "parents": ["CN", "TW"],
+  "subdivisions": {
+    "Taichung City": {
+      "has_children": true
+    }
+  }
+}

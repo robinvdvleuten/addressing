@@ -8,6 +8,13 @@
     "postal_code_pattern": "\\d{5}-\\d{3}",
     "subdivision_fields": ["administrative_area", "locality"]
   },
+  "CN": {
+    "country_code": "CN",
+    "format": "%given_name %family_name\n%address_line1\n%address_line2\n%address_line3\n%dependent_locality\n%locality\n%administrative_area\n%postal_code",
+    "required_fields": ["address_line1", "administrative_area", "locality", "postal_code"],
+    "postal_code_pattern": "\\d{6}",
+    "subdivision_fields": ["administrative_area", "locality", "dependent_locality"]
+  },
   "ES": {
     "country_code": "ES",
     "format": "%given_name %family_name\n%address_line1\n%postal_code %locality %administrative_area",

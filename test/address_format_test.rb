@@ -33,7 +33,7 @@ class AddressFormatTest < Minitest::Test
   def test_all
     address_formats = Addressing::AddressFormat.all
 
-    assert_equal ["BR", "ES", "RS"], address_formats.keys
+    assert_equal ["BR", "CN", "ES", "RS"], address_formats.keys
     assert_equal "ES", address_formats["ES"].country_code
     assert_equal Addressing::LocalityType::DISTRICT, address_formats["ES"].locality_type
     assert_equal "RS", address_formats["RS"].country_code

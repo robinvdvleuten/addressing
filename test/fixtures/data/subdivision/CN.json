@@ -1,0 +1,16 @@
+{
+  "country_code": "CN",
+  "subdivisions": {
+    "BJ": {
+      "code": "BJ",
+      "name": "Beijing Shi",
+      "has_children": true
+    },
+    "TW": {
+      "code": "TW",
+      "name": "Taiwan",
+      "postal_code_pattern": "\\d{3}(\\d{2})?",
+      "has_children": true
+    }
+  }
+}

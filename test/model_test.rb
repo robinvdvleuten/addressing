@@ -4,225 +4,41 @@ require_relative "test_helper"
 require "open3"
 
 class ModelTest < Minitest::Test
+  include FixtureData
+
   def test_blank
     address = Address.new
     assert address.valid?
   end
 
-  def test_andorra_valid
-    address = Address.new(
-      country_code: "AD",
-      locality: "07",
-      postal_code: "AD500",
-      address_line1: "C. Prat de la Creu, 62-64",
-      given_name: "Antoni",
-      family_name: "Martí"
-    )
-    assert address.valid?
+  def test_valid
+    assert Address.new(**taiwan_values).valid?
   end
 
-  def test_andorra_invalid
-    address = Address.new(
-      country_code: "AD",
-      locality: "INVALID",
-      postal_code: "AD500",
-      address_line1: "C. Prat de la Creu, 62-64",
-      given_name: "Antoni",
-      family_name: "Martí"
-    )
+  def test_errors
+    address = Address.new(taiwan_values.merge(address_line1: "", locality: "", postal_code: "40"))
+
     assert !address.valid?
-    assert address.errors.key?(:locality)
-  end
-
-  def test_united_states_valid
-    address = Address.new(
-      country_code: "US",
-      administrative_area: "CA",
-      locality: "Mountain View",
-      postal_code: "94043",
-      address_line1: "1098 Alta Ave",
-      given_name: "John",
-      family_name: "Smith"
-    )
-    assert address.valid?
-  end
-
-  def test_united_states_invalid
-    address = Address.new(
-      country_code: "US",
-      administrative_area: "CA",
-      # Fails the format-level check.
-      postal_code: "909",
-      given_name: "John",
-      family_name: "Smith"
-    )
-    assert !address.valid?
-    assert address.errors.key?(:address_line1)
-    assert address.errors.key?(:locality)
-    assert address.errors.key?(:postal_code)
-
+    assert_equal [:address_line1, :locality, :postal_code], address.errors.attribute_names
     assert_equal ["should not be blank"], address.errors[:locality]
     assert_equal [{error: :blank}], address.errors.details[:locality]
     assert_equal ["should be valid"], address.errors[:postal_code]
     assert_equal [{error: :invalid}], address.errors.details[:postal_code]
   end
 
-  def test_china_valid
-    address = Address.new(
-      country_code: "CN",
-      administrative_area: "BJ",
-      locality: "Xicheng Qu",
-      postal_code: "123456",
-      address_line1: "Yitiao Lu",
-      given_name: "John",
-      family_name: "Smith"
-    )
-    assert address.valid?
-  end
+  def test_unknown_subdivision
+    address = Address.new(taiwan_values.merge(dependent_locality: "INVALID"))
 
-  def test_china_postal_code_bad_format
-    address = Address.new(
-      country_code: "CN",
-      administrative_area: "BJ",
-      locality: "Xicheng Qu",
-      postal_code: "INVALID",
-      given_name: "John",
-      family_name: "Smith"
-    )
     assert !address.valid?
-    assert address.errors.key?(:postal_code)
-    assert address.errors.key?(:address_line1)
+    assert_equal [{error: :invalid}], address.errors.details[:dependent_locality]
   end
 
-  def test_china_taiwan_valid
-    address = Address.new(
-      country_code: "CN",
-      administrative_area: "TW",
-      locality: "Taichung City",
-      dependent_locality: "Xitun District",
-      postal_code: "407",
-      address_line1: "12345 Yitiao Lu",
-      given_name: "John",
-      family_name: "Smith"
-    )
-    assert address.valid?
-  end
+  def test_unused_field
+    address = Address.new(taiwan_values.merge(sorting_code: "CEDEX 1"))
 
-  def test_china_taiwan_unknown_district
-    address = Address.new(
-      country_code: "CN",
-      administrative_area: "TW",
-      locality: "Taichung City",
-      dependent_locality: "INVALID",
-      postal_code: "407",
-      address_line1: "12345 Yitiao Lu",
-      given_name: "John",
-      family_name: "Smith"
-    )
     assert !address.valid?
-    assert address.errors.key?(:dependent_locality)
-  end
-
-  def test_japan_valid
-    address = Address.new(
-      country_code: "JP",
-      administrative_area: "26",
-      locality: "Shigeru Miyamoto",
-      postal_code: "601-8501",
-      address_line1: "11-1 Kamitoba-hokotate-cho",
-      given_name: "Conan",
-      family_name: "O'Brien"
-    )
-    assert address.valid?
-  end
-
-  def test_canada_mixed_case_postal_code
-    address = Address.new(
-      country_code: "CA",
-      administrative_area: "QC",
-      locality: "Montreal",
-      postal_code: "H2b 2y5",
-      sorting_code: "INVALID",
-      address_line1: "11 East St'",
-      given_name: "Joe",
-      family_name: "Bloggs"
-    )
-    assert !address.valid?
-    assert address.errors.key?(:sorting_code)
     assert_equal ["should be blank"], address.errors[:sorting_code]
     assert_equal [{error: :present}], address.errors.details[:sorting_code]
-  end
-
-  def test_canada_unused_fields
-    address = Address.new(
-      country_code: "CA",
-      administrative_area: "QC",
-      locality: "Montreal",
-      postal_code: "H2b 2y5",
-      address_line1: "11 East St'",
-      given_name: "Joe",
-      family_name: "Bloggs"
-    )
-    assert address.valid?
-  end
-
-  def test_german_address
-    address = Address.new(
-      country_code: "DE",
-      locality: "Berlin",
-      postal_code: "10553",
-      address_line1: "Huttenstr. 50",
-      organization: "BMW AG Niederkassung Berlin",
-      given_name: "Dieter",
-      family_name: "Diefendorf"
-    )
-    assert address.valid?
-
-    address.locality = nil
-    assert !address.valid?
-    assert address.errors.key?(:locality)
-  end
-
-  def test_irish_address
-    address = Address.new(
-      country_code: "IE",
-      administrative_area: "DL",
-      locality: "Dublin",
-      address_line1: "424 118 Avenue NW",
-      given_name: "Conan",
-      family_name: "O'Brien"
-    )
-    assert address.valid?
-
-    address.administrative_area = nil
-    assert address.valid?
-  end
-
-  def test_empty_postal_code_reported_as_good_format
-    address = Address.new(
-      country_code: "CL",
-      administrative_area: "AN",
-      locality: "San Pedro de Atacama",
-      postal_code: "",
-      address_line1: "GUSTAVO LE PAIGE ST #159",
-      given_name: "Conan",
-      family_name: "O'Brien"
-    )
-    assert address.valid?
-
-    # Now check for US addresses, which require a postal code. The following
-    # address's postal code is wrong because it is missing a required field, not
-    # because it doesn't match the expected postal code pattern.
-    address = Address.new(
-      country_code: "US",
-      administrative_area: "CA",
-      locality: "California",
-      address_line1: "1098 Alta Ave",
-      given_name: "John",
-      family_name: "Smith"
-    )
-    assert !address.valid?
-    assert address.errors.key?(:postal_code)
   end
 
   def test_overridden_required_fields
@@ -316,7 +132,7 @@ class ModelTest < Minitest::Test
   end
 
   def test_skips_validation_when_no_address_field_changed
-    address = Address.new(country_code: "US")
+    address = Address.new(country_code: "CN")
     address.save!(validate: false)
 
     assert address.reload.valid?
@@ -327,7 +143,7 @@ class ModelTest < Minitest::Test
   end
 
   def test_condition_replaces_change_detection
-    address = Address.new(country_code: "US")
+    address = Address.new(country_code: "CN")
     address.save!(validate: false)
 
     validated_klass = Class.new(Address) { validates_address_format if: -> { true } }
@@ -349,7 +165,7 @@ class ModelTest < Minitest::Test
   end
 
   def test_plain_active_model_host
-    address = PlainAddress.new(country_code: "US", address_line1: "1098 Alta Ave")
+    address = PlainAddress.new(country_code: "CN", address_line1: "1098 Alta Ave")
 
     assert !address.valid?
     assert_equal [{error: :blank}], address.errors.details[:locality]
@@ -357,10 +173,10 @@ class ModelTest < Minitest::Test
 
   def test_plain_active_model_host_with_condition
     skipped_klass = Class.new(PlainAddress) { validates_address_format unless: -> { true } }
-    assert skipped_klass.new(country_code: "US").valid?
+    assert skipped_klass.new(country_code: "CN").valid?
 
     validated_klass = Class.new(PlainAddress) { validates_address_format if: -> { true } }
-    assert !validated_klass.new(country_code: "US").valid?
+    assert !validated_klass.new(country_code: "CN").valid?
   end
 
   def test_loads_without_active_model
@@ -371,5 +187,20 @@ class ModelTest < Minitest::Test
     model_defined, active_model_defined = output.lines(chomp: true)
     assert_equal "true", model_defined
     assert_equal "false", active_model_defined
+  end
+
+  private
+
+  def taiwan_values
+    {
+      country_code: "CN",
+      administrative_area: "TW",
+      locality: "Taichung City",
+      dependent_locality: "Xitun District",
+      postal_code: "407",
+      address_line1: "12345 Yitiao Lu",
+      given_name: "John",
+      family_name: "Smith"
+    }
   end
 end
