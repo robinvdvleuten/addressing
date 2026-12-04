@@ -35,11 +35,9 @@ module Addressing
       (YAML.safe_load_file(filename) || []).map { |entry| entry.fetch("discrepancy") }
     end
 
-    # @param data_dir [String] Directory that holds the country and subdivision data
-    # @param address_formats [Hash<String, AddressFormat>] Address formats by country code
-    def initialize(data_dir: DEFAULT_DATA_DIR, address_formats: AddressFormat.all)
+    # @param data_dir [String] Directory that holds the data files
+    def initialize(data_dir: DEFAULT_DATA_DIR)
       @data_dir = data_dir
-      @address_formats = address_formats
     end
 
     # @return [Array<Discrepancy>] Empty when the data is consistent
@@ -47,7 +45,8 @@ module Addressing
       @discrepancies = []
       # Read the files the way the runtime reads them, with an empty cache.
       @data_source = DataSource.new(@data_dir)
-      @country_codes = read_country_codes
+      @country_codes = read_file("countries")&.keys || []
+      @address_formats = read_file("address_formats") || {}
 
       verify_countries
       verify_address_formats
@@ -83,11 +82,11 @@ module Addressing
     end
 
     def verify_address_formats
-      @address_formats.each do |country_code, address_format|
+      @address_formats.each do |country_code, definition|
         source = "address_formats.json (#{country_code})"
 
         report(source, "is for an unknown country") unless @country_codes.include?(country_code)
-        verify_pattern(source, address_format.postal_code_pattern)
+        verify_pattern(source, definition["postal_code_pattern"])
       end
     end
 
@@ -123,8 +122,8 @@ module Addressing
         end
       end
 
-      @address_formats.each do |country_code, address_format|
-        next if address_format.subdivision_fields.empty? || groups.key?([country_code])
+      @address_formats.each_key do |country_code|
+        next if subdivision_fields(country_code).empty? || groups.key?([country_code])
 
         report("address_formats.json (#{country_code})", "has subdivision fields, but the country has no subdivision data file")
       end
@@ -138,7 +137,7 @@ module Addressing
     end
 
     def verify_levels(source, parents)
-      subdivision_fields = @address_formats[parents[0]]&.subdivision_fields || []
+      subdivision_fields = subdivision_fields(parents[0])
 
       if parents.size > subdivision_fields.size
         report(source, "holds level #{parents.size}, but the address format of #{parents[0]} has #{subdivision_fields.size} subdivision fields")
@@ -164,8 +163,8 @@ module Addressing
       report(source, "has an invalid postal code pattern (#{e.message})")
     end
 
-    def read_country_codes
-      read_file("countries")&.keys || []
+    def subdivision_fields(country_code)
+      @address_formats.dig(country_code, "subdivision_fields") || []
     end
 
     def read_file(name)

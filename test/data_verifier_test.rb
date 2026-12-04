@@ -13,6 +13,7 @@ class DataVerifierTest < Minitest::Test
       CL: {three_letter_code: "CHL", numeric_code: "152", currency_code: "CLP"}
     })
     write("country/en.json", {"BR" => "Brazil", "CL" => "Chile"})
+    write_address_formats("BR" => ["administrative_area", "locality"])
 
     write("subdivision/BR.json", {
       country_code: "BR",
@@ -132,16 +133,15 @@ class DataVerifierTest < Minitest::Test
   end
 
   def test_level_below_the_subdivision_fields
-    write("subdivision/BR.json", {
-      country_code: "BR",
-      subdivisions: {CE: {name: "Ceará", has_children: true}}
-    })
+    write_address_formats("BR" => ["administrative_area"])
 
-    assert_equal ["subdivision/BR-CE.json: holds level 2, but the address format of BR has 1 subdivision fields"], discrepancies(subdivision_fields: ["administrative_area"])
+    assert_equal ["subdivision/BR-CE.json: holds level 2, but the address format of BR has 1 subdivision fields"], discrepancies
   end
 
   def test_subdivision_fields_without_data_file
-    assert_equal ["address_formats.json (CL): has subdivision fields, but the country has no subdivision data file"], discrepancies(formats: {"CL" => ["administrative_area"]})
+    write_address_formats("BR" => ["administrative_area", "locality"], "CL" => ["administrative_area"])
+
+    assert_equal ["address_formats.json (CL): has subdivision fields, but the country has no subdivision data file"], discrepancies
   end
 
   def test_invalid_postal_code_pattern
@@ -189,25 +189,32 @@ class DataVerifierTest < Minitest::Test
   end
 
   def test_address_format_for_unknown_country
-    assert_equal ["address_formats.json (XX): is for an unknown country"], discrepancies(formats: {"XX" => []})
+    write_address_formats("BR" => ["administrative_area", "locality"], "XX" => [])
+
+    assert_equal ["address_formats.json (XX): is for an unknown country"], discrepancies
+  end
+
+  def test_invalid_address_format_postal_code_pattern
+    write("address_formats.json", {BR: {country_code: "BR", format: "%postal_code", postal_code_pattern: "[01", subdivision_fields: ["administrative_area", "locality"]}})
+
+    assert_equal 1, discrepancies.size
+    assert_match(/\Aaddress_formats\.json \(BR\): has an invalid postal code pattern/, discrepancies.first)
   end
 
   private
 
-  def discrepancies(**options)
-    verifier(**options).discrepancies.map(&:to_s)
+  def discrepancies
+    verifier.discrepancies.map(&:to_s)
   end
 
-  def verifier(subdivision_fields: ["administrative_area", "locality"], formats: {})
-    formats = {"BR" => subdivision_fields}.merge(formats)
-    address_formats = formats.to_h do |country_code, fields|
-      [country_code, Addressing::AddressFormat.new(country_code: country_code, format: "%locality", subdivision_fields: fields)]
-    end
+  def verifier
+    Addressing::DataVerifier.new(data_dir: @data_dir)
+  end
 
-    Addressing::DataVerifier.new(
-      data_dir: @data_dir,
-      address_formats: address_formats
-    )
+  def write_address_formats(subdivision_fields_by_country)
+    write("address_formats.json", subdivision_fields_by_country.to_h do |country_code, fields|
+      [country_code, {country_code: country_code, format: "%locality", subdivision_fields: fields}]
+    end)
   end
 
   def write(path, content)
