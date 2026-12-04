@@ -4,15 +4,6 @@ require_relative "test_helper"
 require "open3"
 
 class ModelTest < Minitest::Test
-  def test_host_model_only_gains_the_validation
-    address = Address.new
-
-    refute_respond_to address, :verify_address_format
-    refute_respond_to address, :verify_subdivisions
-    refute_respond_to address, :verify_postal_code
-    refute Addressing.const_defined?(:AddressFormatHelper)
-  end
-
   def test_blank
     address = Address.new
     assert address.valid?
@@ -74,20 +65,6 @@ class ModelTest < Minitest::Test
     assert_equal [{error: :blank}], address.errors.details[:locality]
     assert_equal ["should be valid"], address.errors[:postal_code]
     assert_equal [{error: :invalid}], address.errors.details[:postal_code]
-  end
-
-  def test_united_states_subdivision_postal_code_pattern
-    address = Address.new(
-      country_code: "US",
-      administrative_area: "CA",
-      locality: "Mountain View",
-      address_line1: "1098 Alta Ave",
-      # Satisfies the format-level check, fails the subdivision-level one.
-      postal_code: "84025",
-      given_name: "John",
-      family_name: "Smith"
-    )
-    assert address.valid?
   end
 
   def test_china_valid

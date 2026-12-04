@@ -115,22 +115,18 @@ class SubdivisionTest < Minitest::Test
     assert_empty Addressing::Subdivision.all(["BR", "sc"])
   end
 
-  def test_get_keeps_cached_definitions_unchanged
-    subdivision = Addressing::Subdivision.get("Centro", ["BR", "SP", "Anhumas"])
-    refute_nil subdivision.parent.parent
-    assert Addressing::Subdivision.get("Anhumas", ["BR", "SP"]).children?
-
-    groups = [["BR"], ["BR", "SP"], ["BR", "SP", "Anhumas"]].to_h do |parents|
-      [parents, Addressing.data_source.fetch("subdivision/#{Addressing::Subdivision.group_key(parents)}")]
-    end
-    refute groups[["BR"]].key?("parents")
-    assert_equal ["BR", "SP"], groups[["BR", "SP"]]["parents"]
-    groups.each_value do |group|
-      group["subdivisions"].each_value do |definition|
-        refute definition.key?("parent")
-        refute definition.key?("children")
-        refute definition.key?("parents")
+  def test_results_do_not_depend_on_load_order
+    lookups = lambda do
+      [["BR"], ["BR", "SP"], ["BR", "SP", "Anhumas"]].map do |parents|
+        Addressing::Subdivision.all(parents).transform_values { |subdivision| [subdivision.to_h.except(:parent, :children), subdivision.parent&.id, subdivision.children.keys] }
       end
+    end
+
+    top_down = lookups.call
+    with_data_source(Addressing::DataSource.new(FIXTURE_DATA_DIR)) do
+      refute_nil Addressing::Subdivision.get("Centro", ["BR", "SP", "Anhumas"]).parent.parent
+
+      assert_equal top_down, lookups.call
     end
   end
 

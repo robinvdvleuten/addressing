@@ -23,7 +23,6 @@ class DataSyncTest < Minitest::Test
   def setup
     @upstream_dir = Dir.mktmpdir
     @data_dir = Dir.mktmpdir
-    @scripts = []
 
     write_upstream("resources/country/en.json", "{\n\t\"BR\": \"Brazil\"\n}\n")
     write_upstream("resources/country/pt.json", "{\n\t\"BR\": \"Brasil\"\n}\n")
@@ -108,13 +107,6 @@ class DataSyncTest < Minitest::Test
     assert_equal File.read(File.join(Addressing::DataSource::DEFAULT_DIR, "UPSTREAM_VERSION")), data("UPSTREAM_VERSION")
   end
 
-  def test_php_scripts_read_the_upstream_checkout
-    sync
-
-    assert_equal 3, @scripts.size
-    assert @scripts.all? { |script| script.include?("require '#{@upstream_dir}/src/") }
-  end
-
   def test_raises_when_php_extracts_nothing
     error = assert_raises(RuntimeError) do
       Addressing::DataSync.new(upstream_dir: @upstream_dir, data_dir: @data_dir, php: ->(_script) { {} }).sync
@@ -132,9 +124,9 @@ class DataSyncTest < Minitest::Test
   private
 
   def sync(version: nil)
+    # Answers only a script that reads the PHP source of the checkout.
     php = lambda do |script|
-      @scripts << script
-      EXTRACTED.find { |class_name, _| script.include?("/#{class_name}.php") }&.last
+      EXTRACTED.find { |class_name, _| script.include?("#{@upstream_dir}/src/") && script.include?("/#{class_name}.php") }&.last
     end
 
     Addressing::DataSync.new(upstream_dir: @upstream_dir, data_dir: @data_dir, version: version, php: php).sync

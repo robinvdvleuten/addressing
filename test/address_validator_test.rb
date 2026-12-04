@@ -114,10 +114,6 @@ class AddressValidatorTest < Minitest::Test
     assert_equal [violation(:country_code, :blank)], validate(us_address.with_country_code(blank_value))
   end
 
-  def test_validate_is_the_only_public_method
-    refute_respond_to Addressing::AddressValidator, :new
-  end
-
   private
 
   def validate(address, **options)

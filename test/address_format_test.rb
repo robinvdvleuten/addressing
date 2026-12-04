@@ -63,13 +63,13 @@ class AddressFormatTest < Minitest::Test
   end
 
   def test_missing_format
-    assert_raises ArgumentError, "Missing required property format." do
+    assert_raises ArgumentError do
       Addressing::AddressFormat.new(country_code: "US")
     end
   end
 
   def test_invalid_default_value
-    assert_raises ArgumentError, '"unknown" is not a valid AddressField value.' do
+    assert_raises ArgumentError do
       Addressing::AddressFormat.new(
         country_code: "US",
         format: "%givenName %familyName\n%organization\n%addressLine1\n%addressLine2\n%addressLine3\n%dependentLocality",
@@ -79,7 +79,7 @@ class AddressFormatTest < Minitest::Test
   end
 
   def test_invalid_dependent_locality_type
-    assert_raises ArgumentError, '"WRONG" is not a valid DependentLocalityType value.' do
+    assert_raises ArgumentError do
       Addressing::AddressFormat.new(
         country_code: "US",
         format: "%given_name %family_name\n%organization\n%address_line1\n%address_line2\n%address_line3\n%dependent_locality",
