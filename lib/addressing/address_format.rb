@@ -36,10 +36,10 @@ module Addressing
         "locality"
       ].freeze,
       subdivision_fields: [].freeze,
-      administrative_area_type: "province",
-      locality_type: "city",
-      dependent_locality_type: "suburb",
-      postal_code_type: "postal"
+      administrative_area_type: AdministrativeAreaType.default,
+      locality_type: LocalityType.default,
+      dependent_locality_type: DependentLocalityType.default,
+      postal_code_type: PostalCodeType.default
     }.freeze
     private_constant :GENERIC_DEFINITION
 
