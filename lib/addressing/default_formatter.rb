@@ -146,7 +146,8 @@ module Addressing
     end
 
     def extract_address_values(address)
-      AddressField.all.values.to_h { |field| [field, address.send(field)] }
+      # A nil field is blank, like an empty string.
+      AddressField.all.values.to_h { |field| [field, address.send(field).to_s] }
     end
 
     # Replaces the subdivision values with the codes of any predefined ones.

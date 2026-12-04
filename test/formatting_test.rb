@@ -97,6 +97,15 @@ class FormattingTest < Minitest::Test
     end
   end
 
+  def test_nil_fields_are_formatted_as_blank
+    with_address_format(format: "%organization, %locality\n%address_line1", uppercase_fields: ["address_line1"]) do
+      address = address(organization: nil, locality: "Springfield", address_line1: nil)
+
+      assert_equal "Springfield\nFixtureland", @formatter.format(address)
+      assert_equal "Springfield", @postal_label_formatter.format(address, origin_country: "XA")
+    end
+  end
+
   def test_country_goes_on_top_of_the_local_format
     with_address_format(format: "%locality\n%postal_code", local_format: "%postal_code\n%locality", locale: "es") do
       assert_equal "Fixtureland\n12345\nSpringfield", @formatter.format(address(locality: "Springfield", postal_code: "12345", locale: "es-MX"))
