@@ -113,7 +113,11 @@ module Addressing
     #
     # Note that a country can span more than one timezone.
     # For example, Germany has ["Europe/Berlin", "Europe/Busingen"].
+    #
+    # Needs the tzinfo gem, which is not a dependency of this gem.
     def timezones
+      require "tzinfo"
+
       @timezones ||= TZInfo::Country.get(@country_code).zone_identifiers
     end
 

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "cgi"
+
 module Addressing
   class DefaultFormatter
     DEFAULT_LOCALE = "en"

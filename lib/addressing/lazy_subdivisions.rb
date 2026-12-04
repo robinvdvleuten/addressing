@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "forwardable"
+
 module Addressing
   # The children of a subdivision, loaded on first access.
   #

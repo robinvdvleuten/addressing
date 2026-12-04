@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "addressing/enum"
+
 module Addressing
   class FieldOverride < Enum
     HIDDEN = "hidden"

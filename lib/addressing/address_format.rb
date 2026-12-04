@@ -1,5 +1,11 @@
 # frozen_string_literal: true
 
+require "addressing/address_field"
+require "addressing/administrative_area_type"
+require "addressing/dependent_locality_type"
+require "addressing/locality_type"
+require "addressing/postal_code_type"
+
 module Addressing
   # Provides address format information for countries.
   #

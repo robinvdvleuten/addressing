@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "addressing/default_formatter"
+
 module Addressing
   class PostalLabelFormatter < DefaultFormatter
     DEFAULT_OPTIONS = DefaultFormatter::DEFAULT_OPTIONS.merge(html: false, origin_country: "")

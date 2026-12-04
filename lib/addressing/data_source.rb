@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 module Addressing
   class << self
     # The data source that the reference data is read from.

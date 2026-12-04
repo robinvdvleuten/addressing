@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "addressing/enum"
+
 module Addressing
   # Enumerates available administrative area types.
   class AdministrativeAreaType < Enum

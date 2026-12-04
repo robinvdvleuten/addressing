@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "digest"
+
 module Addressing
   # Represents administrative subdivisions within countries.
   #
