@@ -16,20 +16,7 @@ ActiveRecord::Migration.verbose = ENV["VERBOSE"]
 ActiveRecord::Base.establish_connection adapter: "sqlite3", database: ":memory:"
 
 ActiveRecord::Migration.create_table :addresses do |t|
-  t.string :country_code
-  t.string :administrative_area
-  t.string :locality
-  t.string :dependent_locality
-  t.string :postal_code
-  t.string :sorting_code
-  t.string :address_line1
-  t.string :address_line2
-  t.string :address_line3
-  t.string :organization
-  t.string :given_name
-  t.string :additional_name
-  t.string :family_name
-  t.string :locale
+  Addressing::Address::FIELDS.each { |field| t.string field }
 end
 
 class Address < ActiveRecord::Base
