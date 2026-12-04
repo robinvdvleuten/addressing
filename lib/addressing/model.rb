@@ -14,7 +14,8 @@ module Addressing
       fields: Address::FIELDS, field_overrides: nil, verify_postal_code: true, **options
     )
       fields = Array(fields)
-      field_overrides ||= FieldOverrides.new({})
+      # The validator has the default field overrides.
+      validator_options = {field_overrides: field_overrides}.compact.merge(verify_postal_code: verify_postal_code)
 
       # Without change tracking, as on a plain ActiveModel class, validate every time.
       options[:if] ||= -> { !respond_to?(:changes) || fields.any? { |f| changes.key?(f.to_s) } } unless options[:unless]
@@ -27,7 +28,7 @@ module Addressing
         values = fields.each_with_object({}) { |f, v| v[f] = send(f) if respond_to?(f) }
         address = Address.new(**values)
 
-        AddressValidator.validate(address, field_overrides: field_overrides, verify_postal_code: verify_postal_code).each do |violation|
+        AddressValidator.validate(address, **validator_options).each do |violation|
           errors.add(violation.field, violation.kind, message: FIELD_VIOLATION_MESSAGES.fetch(violation.kind))
         end
       end
