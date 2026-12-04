@@ -58,8 +58,7 @@ module Addressing
 
     # Builds the view for the given address.
     def build_view(address, address_format, options)
-      countries = country_list(options[:locale])
-      values = values(address, address_format).merge("country" => countries.fetch(address.country_code, address.country_code))
+      values = values(address, address_format).merge("country" => country_name(address.country_code, options[:locale]))
       used_fields = address_format.used_fields + ["country"]
 
       used_fields.to_h do |field|
@@ -70,6 +69,11 @@ module Addressing
     # Gets the country list for a locale, with caching.
     def country_list(locale)
       @country_list_cache[locale] ||= Country.list(locale)
+    end
+
+    # The country code stands in for an unknown country.
+    def country_name(country_code, locale)
+      country_list(locale).fetch(country_code, country_code)
     end
 
     # Renders the given view.
