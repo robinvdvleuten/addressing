@@ -2,6 +2,19 @@
 
 All notable changes to `addressing` will be documented in this file.
 
+## [2.2.1](https://github.com/robinvdvleuten/addressing/compare/v2.2.0...v2.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* add the postal code prefix only to a postal code ([aeb8c0c](https://github.com/robinvdvleuten/addressing/commit/aeb8c0c489ee5e50c4dfb74eee07525a00867236))
+* apply field overrides given as symbols ([ff5197d](https://github.com/robinvdvleuten/addressing/commit/ff5197d7bccf128b6255bd7ec7c27bb5b717806e))
+* format nil address fields as blank ([cafbbd5](https://github.com/robinvdvleuten/addressing/commit/cafbbd5692a0220100880498355721b8d3c48c60))
+* sync the tag in data/UPSTREAM_VERSION when no tag is given ([c4ea732](https://github.com/robinvdvleuten/addressing/commit/c4ea7327a2c7b64c10a10d42b12e4e56b168722d))
+* use the format when an address format has no local format ([c992bad](https://github.com/robinvdvleuten/addressing/commit/c992bad497eee69003197aea4177143400b09c4b))
+* verify child files under a subdivision written as [] ([b052cf9](https://github.com/robinvdvleuten/addressing/commit/b052cf9bc860992573dc634f9387a712c7cde1a9))
+* verify the address formats of the directory being verified ([e33e0fc](https://github.com/robinvdvleuten/addressing/commit/e33e0fc7ff475fffb1abb8fb529d499ae62496cb))
+
 ## [2.2.0](https://github.com/robinvdvleuten/addressing/compare/v2.1.0...v2.2.0) (2026-10-01)
 
 
